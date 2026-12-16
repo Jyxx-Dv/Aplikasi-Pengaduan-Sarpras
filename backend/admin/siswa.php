@@ -116,6 +116,11 @@ $totalSiswa = (int) $ringkas['total'];
 $totalAktif = (int) $ringkas['aktif'];
 $totalNonaktif = $totalSiswa - $totalAktif;
 
+$warnaAvatar = [
+    ['#E0F2FE', '#075985'], ['#D6F3EA', '#0C7A61'], ['#FFF1CF', '#A97100'],
+    ['#E4E8FB', '#3D4FB0'], ['#DDF4F7', '#12788A'],
+];
+
 include 'header.php';
 ?>
 
@@ -124,7 +129,7 @@ include 'header.php';
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-    .dash, #studentModal {
+    .dash, .app-modal {
         --langit-950: #0C4A6E;
         --langit-800: #075985;
         --langit-600: #0284C7;
@@ -193,12 +198,12 @@ include 'header.php';
         background: #fff; border-radius: 20px; padding: 1.15rem 1.4rem;
         box-shadow: 0 10px 28px rgba(3, 105, 161, .12);
     }
-    .dash .form-control, #studentModal .form-control {
+    .dash .form-control, .app-modal .form-control {
         border: 1px solid var(--line); border-radius: 12px; padding: .65rem .9rem;
         font-size: .92rem; color: var(--ink); background-color: #F7FCFF; box-shadow: none;
     }
-    .dash .form-control::placeholder, #studentModal .form-control::placeholder { color: #93AEC0; }
-    .dash .form-control:focus, #studentModal .form-control:focus {
+    .dash .form-control::placeholder, .app-modal .form-control::placeholder { color: #93AEC0; }
+    .dash .form-control:focus, .app-modal .form-control:focus {
         background-color: #fff; border-color: var(--langit-400);
         box-shadow: 0 0 0 4px rgba(56, 189, 248, .2);
     }
@@ -229,7 +234,7 @@ include 'header.php';
     .list-head h2 { font-size: 1.12rem; font-weight: 800; margin: 0; letter-spacing: -.01em; }
     .list-head small { color: var(--muted); font-size: .84rem; }
 
-    .item { display: grid; grid-template-columns: minmax(240px, 1.8fr) 1fr 120px 150px; align-items: center; gap: 1rem; padding: .9rem 1.5rem; border-top: 1px solid var(--line); transition: background .15s; }
+    .item { display: grid; grid-template-columns: minmax(220px, 1.6fr) 1fr 110px 280px; align-items: center; gap: 1rem; padding: .9rem 1.5rem; border-top: 1px solid var(--line); transition: background .15s; }
     .item:not(.cols):hover { background: #F5FBFF; }
     .item.cols { background: var(--langit-100); border-top: 0; padding-top: .65rem; padding-bottom: .65rem; font-size: .8rem; color: var(--langit-800); font-weight: 700; }
 
@@ -244,35 +249,44 @@ include 'header.php';
     .s-on  { color: #0C7A61; background: var(--done-bg); }
     .s-off { color: #5E6E7A; background: #E8EEF2; }
 
+    /* Tombol aksi: sama dengan tombol Kelola/Lihat di dashboard */
     .aksi { display: flex; gap: .45rem; }
-    .btn-act { flex: 1; text-align: center; padding: .45rem 0; border: 0; border-radius: 10px; font-size: .84rem; font-weight: 700; text-decoration: none; transition: background .15s; }
-    .btn-act.edit { background: var(--langit-100); color: var(--langit-600); }
-    .btn-act.edit:hover { background: var(--langit-200); color: var(--langit-800); }
+    .btn-act { flex: 1; display: inline-block; text-align: center; padding: .48rem 0; border: 0; border-radius: 10px; font: inherit; font-size: .84rem; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background .15s; }
+    .btn-act.utama { background: var(--langit-600); color: #fff; box-shadow: 0 4px 10px rgba(2, 132, 199, .3); }
+    .btn-act.utama:hover { background: var(--langit-800); color: #fff; }
+    .btn-act.biasa { background: var(--langit-100); color: var(--langit-600); }
+    .btn-act.biasa:hover { background: var(--langit-200); color: var(--langit-800); }
     .btn-act.hapus { background: #FDECEC; color: #C0392B; }
     .btn-act.hapus:hover { background: #F9D5D5; color: #A12626; }
+    .btn-act.mati { background: #EEF2F5; color: #9AAAB6; cursor: not-allowed; }
     .btn-act:focus-visible { outline: 3px solid var(--langit-400); outline-offset: 2px; }
 
     .kosong-state { text-align: center; padding: 3rem 1rem 2.8rem; color: var(--muted); border-top: 1px solid var(--line); }
     .kosong-state i { font-size: 2rem; color: var(--langit-400); margin-bottom: .8rem; display: block; }
     .kosong-state b { display: block; color: var(--ink); margin-bottom: .2rem; }
 
-    /* ---------- Modal ---------- */
-    #studentModal .modal-content { border: 0; border-radius: 22px; box-shadow: 0 24px 60px rgba(7, 89, 133, .28); }
-    #studentModal .modal-header { border: 0; padding: 1.5rem 1.6rem .4rem; }
-    #studentModal .modal-title { font-weight: 800; letter-spacing: -.01em; font-size: 1.25rem; }
-    #studentModal .modal-body { padding: .8rem 1.6rem .4rem; }
-    #studentModal .modal-footer { border: 0; padding: .8rem 1.6rem 1.5rem; gap: .5rem; }
-    #studentModal label.lbl { display: block; font-size: .82rem; font-weight: 600; color: var(--muted); margin-bottom: .35rem; }
-    #studentModal label.lbl small { font-weight: 500; }
-    #studentModal .form-control[readonly] { background-color: #EAF3F9; color: #5B7B91; }
-    #studentModal .form-check-input:checked { background-color: var(--langit-600); border-color: var(--langit-600); }
-    #studentModal .form-check-input:focus { box-shadow: 0 0 0 4px rgba(56, 189, 248, .25); border-color: var(--langit-400); }
-    #studentModal .btn-batal { border: 0; border-radius: 12px; padding: .65rem 1.4rem; font-weight: 700; font-size: .92rem; background: var(--langit-100); color: var(--langit-600); }
-    #studentModal .btn-batal:hover { background: var(--langit-200); }
-    #studentModal .btn-simpan { border: 0; border-radius: 12px; padding: .65rem 1.6rem; font-weight: 700; font-size: .92rem; color: #fff; background: var(--langit-600); box-shadow: 0 4px 12px rgba(2, 132, 199, .32); }
-    #studentModal .btn-simpan:hover { background: var(--langit-800); }
+    /* ---------- Modal (tambah/edit dan reset HP) ---------- */
+    .app-modal .modal-content { border: 0; border-radius: 22px; box-shadow: 0 24px 60px rgba(7, 89, 133, .28); }
+    .app-modal .modal-header { border: 0; padding: 1.5rem 1.6rem .4rem; }
+    .app-modal .modal-title { font-weight: 800; letter-spacing: -.01em; font-size: 1.25rem; }
+    .app-modal .modal-body { padding: .8rem 1.6rem .4rem; }
+    .app-modal .modal-footer { border: 0; padding: .8rem 1.6rem 1.5rem; gap: .5rem; }
+    .app-modal .teks { color: var(--muted); font-size: .9rem; line-height: 1.6; margin-bottom: 1rem; }
+    .app-modal label.lbl, .app-modal .lbl { display: block; font-size: .82rem; font-weight: 600; color: var(--muted); margin-bottom: .35rem; }
+    .app-modal label.lbl small { font-weight: 500; }
+    .app-modal .form-control[readonly] { background-color: #EAF3F9; color: #5B7B91; }
+    .app-modal .form-check-input:checked { background-color: var(--langit-600); border-color: var(--langit-600); }
+    .app-modal .form-check-input:focus { box-shadow: 0 0 0 4px rgba(56, 189, 248, .25); border-color: var(--langit-400); }
+    .app-modal .hash-box { display: block; padding: .6rem .8rem; border-radius: 12px; background: #F4F9FC; border: 1px solid var(--line); color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; word-break: break-all; }
+    .app-modal .btn-batal { border: 0; border-radius: 12px; padding: .65rem 1.4rem; font-weight: 700; font-size: .92rem; background: var(--langit-100); color: var(--langit-600); }
+    .app-modal .btn-batal:hover { background: var(--langit-200); }
+    .app-modal .btn-simpan { border: 0; border-radius: 12px; padding: .65rem 1.6rem; font-weight: 700; font-size: .92rem; color: #fff; background: var(--langit-600); box-shadow: 0 4px 12px rgba(2, 132, 199, .32); }
+    .app-modal .btn-simpan:hover { background: var(--langit-800); }
 
     /* ---------- Responsif ---------- */
+    @media (max-width: 1199px) {
+        .item { grid-template-columns: minmax(200px, 1.4fr) 1fr 100px 250px; }
+    }
     @media (max-width: 991px) {
         .banner { padding: 1.7rem 1.4rem 5.4rem; }
         .banner h1 { font-size: 1.55rem; }
@@ -288,6 +302,8 @@ include 'header.php';
         .banner-body > div:last-child { width: 100%; }
         .btn-banner { width: 100%; justify-content: center; }
         .filter-card form { flex-wrap: wrap; }
+        .aksi { flex-wrap: wrap; }
+        .aksi .btn-act { flex: 1 1 30%; }
     }
     @media (prefers-reduced-motion: reduce) {
         .btn-banner, .btn-act, .btn-terapkan, .btn-reset, .item { transition: none; }
@@ -373,14 +389,12 @@ include 'header.php';
                 </div>
 
                 <?php
-                $warnaAvatar = [
-                    ['#E0F2FE', '#075985'], ['#D6F3EA', '#0C7A61'], ['#FFF1CF', '#A97100'],
-                    ['#E4E8FB', '#3D4FB0'], ['#DDF4F7', '#12788A'],
-                ];
                 foreach ($students as $s):
-                    $inisial = mb_strtoupper(mb_substr(trim($s['nama_siswa']), 0, 1));
-                    $w       = $warnaAvatar[abs(crc32($s['nama_siswa'])) % count($warnaAvatar)];
+                    $inisial  = mb_strtoupper(mb_substr(trim($s['nama_siswa']), 0, 1));
+                    $w        = $warnaAvatar[abs(crc32($s['nama_siswa'])) % count($warnaAvatar)];
                     $aktifRow = ((int) $s['aktif'] === 1);
+                    $jmlAduan = (int) ($s['total_pengaduan'] ?? 0);
+                    $resetId  = 'resetDevModal' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) $s['nis']);
                 ?>
                     <div class="item">
                         <div class="who">
@@ -393,16 +407,13 @@ include 'header.php';
                         <div class="kelas-wrap"><span class="kelas"><?= htmlspecialchars($s['kelas']) ?></span></div>
                         <div class="st"><span class="chip <?= $aktifRow ? 's-on' : 's-off' ?>"><?= $aktifRow ? 'Aktif' : 'Nonaktif' ?></span></div>
                         <div class="aksi">
-                            <button type="button" class="btn-act edit" data-bs-toggle="modal" data-bs-target="#studentModal"
+                            <button type="button" class="btn-act utama" data-bs-toggle="modal" data-bs-target="#studentModal"
                                     data-nis="<?= htmlspecialchars($s['nis']) ?>"
                                     data-nama="<?= htmlspecialchars($s['nama_siswa']) ?>"
                                     data-kelas="<?= htmlspecialchars($s['kelas']) ?>"
                                     data-aktif="<?= $aktifRow ? 1 : 0 ?>"
                                     onclick="prepareEdit(this)">Edit</button>
-                            <button type="button" class="btn-act biasa" data-bs-toggle="modal" data-bs-target="#resetDevModal<?= htmlspecialchars($s['nis']) ?>" title="Reset ikatan HP siswa">
-                                <i class="fa-solid fa-mobile-screen-button me-1"></i>Reset HP
-                            </button>
-                            <?php $jmlAduan = (int) ($s['total_pengaduan'] ?? 0); ?>
+                            <button type="button" class="btn-act biasa" data-bs-toggle="modal" data-bs-target="#<?= $resetId ?>" title="Reset ikatan HP siswa">Reset HP</button>
                             <?php if ($jmlAduan > 0): ?>
                                 <span class="btn-act mati" title="Tidak dapat dihapus karena siswa ini masih memiliki <?= $jmlAduan ?> pengaduan" aria-disabled="true">Hapus</span>
                             <?php else: ?>
@@ -410,37 +421,6 @@ include 'header.php';
                                    data-nama="<?= htmlspecialchars($s['nama_siswa']) ?>"
                                    onclick="return confirm('Yakin ingin menghapus akun ' + this.dataset.nama + '?')">Hapus</a>
                             <?php endif; ?>
-                        </div>
-
-                        <!-- Modal Reset HP -->
-                        <div class="modal fade text-start" id="resetDevModal<?= htmlspecialchars($s['nis']) ?>" tabindex="-1">
-                            <div class="modal-dialog modal-dialog-centered">
-                                <div class="modal-content">
-                                    <form method="POST">
-                                        <input type="hidden" name="action" value="reset_device">
-                                        <input type="hidden" name="nis" value="<?= htmlspecialchars($s['nis']) ?>">
-                                        <div class="modal-header">
-                                            <h5 class="modal-title fw-bold text-dark"><i class="fa-solid fa-mobile-screen-button text-primary me-2"></i>Reset Ikatan Perangkat (HP)</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                        </div>
-                                        <div class="modal-body">
-                                            <p class="small text-muted mb-2">Pilih aksi ini jika siswa mengganti HP atau perangkatnya rusak. Masukkan alasan reset untuk siswa <b><?= htmlspecialchars($s['nama_siswa']) ?></b> (NIS: <?= htmlspecialchars($s['nis']) ?>):</p>
-                                            <div class="mb-3">
-                                                <label class="form-label small fw-bold">Perangkat Terikat Saat Ini:</label>
-                                                <code class="d-block p-2 bg-light rounded text-break border small"><?= htmlspecialchars($s['device_hash'] ?? 'Belum ada perangkat terikat') ?></code>
-                                            </div>
-                                            <div class="mb-3">
-                                                <label class="form-label small fw-bold">Alasan Reset (Wajib):</label>
-                                                <textarea name="alasan" class="form-control" rows="3" placeholder="Contoh: Siswa mengganti HP baru / HP lama hilang" required></textarea>
-                                            </div>
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                                            <button type="submit" class="btn btn-primary fw-bold">Reset Ikatan Perangkat</button>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
                         </div>
                     </div>
                 <?php endforeach; ?>
@@ -450,8 +430,43 @@ include 'header.php';
     </div>
 </div>
 
+<!-- Modal Reset HP (satu per siswa, di luar daftar supaya tidak terpotong) -->
+<?php foreach ($students as $s):
+    $resetId = 'resetDevModal' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) $s['nis']);
+?>
+    <div class="modal fade app-modal text-start" id="<?= $resetId ?>" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form method="POST">
+                    <input type="hidden" name="action" value="reset_device">
+                    <input type="hidden" name="nis" value="<?= htmlspecialchars($s['nis']) ?>">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Reset ikatan perangkat</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="teks">Pakai ini jika siswa mengganti HP atau perangkatnya rusak. Masukkan alasan reset untuk <b><?= htmlspecialchars($s['nama_siswa']) ?></b> (NIS: <?= htmlspecialchars($s['nis']) ?>).</p>
+                        <div class="mb-3">
+                            <span class="lbl">Perangkat terikat saat ini</span>
+                            <code class="hash-box"><?= htmlspecialchars($s['device_hash'] ?? 'Belum ada perangkat terikat') ?></code>
+                        </div>
+                        <div class="mb-3">
+                            <label class="lbl" for="alasan<?= htmlspecialchars($resetId) ?>">Alasan reset</label>
+                            <textarea name="alasan" id="alasan<?= htmlspecialchars($resetId) ?>" class="form-control" rows="3" placeholder="Contoh: Siswa mengganti HP baru / HP lama hilang" required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn-batal" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn-simpan">Reset perangkat</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+<?php endforeach; ?>
+
 <!-- Modal Tambah / Edit Siswa -->
-<div class="modal fade" id="studentModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
+<div class="modal fade app-modal" id="studentModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <form method="POST">
