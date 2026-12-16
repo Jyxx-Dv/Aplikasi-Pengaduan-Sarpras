@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ApplicationPrasarana" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:windowSplashScreenBackground">#1565C0</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo_padded</item>
+    </style>
+</resources>
